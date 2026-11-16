@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "Instant: swipe feed for long videos",
+  "short_name": "Instant",
+  "version": "1.1.0",
+  "description": "Watch long videos like Shorts: your feed plays instantly, one at a time. Swipe or press ↓ to skip. Works with YouTube.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_title": "Instant",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "toggle-instant": {
+      "suggested_key": { "default": "Alt+Shift+Y" },
+      "description": "Toggle the Instant feed"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "exclude_matches": [
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*",
+        "https://www.youtube.com/tv*"
+      ],
+      "js": ["src/main/bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "exclude_matches": [
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*",
+        "https://www.youtube.com/tv*"
+      ],
+      "js": [
+        "src/content/ns.js",
+        "src/content/util.js",
+        "src/content/settings.js",
+        "src/content/bridge-client.js",
+        "src/content/innertube.js",
+        "src/content/parsers.js",
+        "src/content/feed.js",
+        "src/content/player.js",
+        "src/content/ui.js",
+        "src/content/app.js",
+        "src/content/boot.js"
+      ],
+      "css": ["src/content/styles.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

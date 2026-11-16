@@ -1,0 +1,1687 @@
+{
+ "responseContext": {
+  "serviceTrackingParams": [
+   {
+    "service": "GFEEDBACK",
+    "params": [
+     {
+      "key": "browse_id",
+      "value": "VLWL"
+     },
+     {
+      "key": "logged_in",
+      "value": "1"
+     }
+    ]
+   },
+   {
+    "service": "CSI",
+    "params": [
+     {
+      "key": "c",
+      "value": "WEB"
+     },
+     {
+      "key": "cver",
+      "value": "2.20261029.11.00"
+     },
+     {
+      "key": "yt_li",
+      "value": "1"
+     }
+    ]
+   }
+  ],
+  "mainAppWebResponseContext": {
+   "datasyncId": "108765432109876543210||",
+   "loggedOut": false
+  }
+ },
+ "contents": {
+  "twoColumnBrowseResultsRenderer": {
+   "tabs": [
+    {
+     "tabRenderer": {
+      "selected": true,
+      "content": {
+       "sectionListRenderer": {
+        "contents": [
+         {
+          "itemSectionRenderer": {
+           "contents": [
+            {
+             "playlistVideoListRenderer": {
+              "contents": [
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl1V1de0000",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl1V1de0000/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl1V1de0000/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl1V1de0000/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl1V1de0000/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "The History of Maps"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "The History of Maps"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "1"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0303IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl1V1de0000",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl1V1de0000",
+                   "playlistId": "WL",
+                   "index": 0,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0304IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": true,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl1V1de0000"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0305IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0306IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl1V1de0000"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0307IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0308IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "12:34"
+                      }
+                     },
+                     "simpleText": "12:34"
+                    },
+                    "style": "DEFAULT"
+                   }
+                  },
+                  {
+                   "thumbnailOverlayNowPlayingRenderer": {
+                    "text": {
+                     "runs": [
+                      {
+                       "text": "Now playing"
+                      }
+                     ]
+                    }
+                   }
+                  }
+                 ],
+                 "setVideoId": "SVWl1V1de0000",
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Ocean Atlas",
+                    "navigationEndpoint": {
+                     "clickTrackingParams": "CBQQ0309IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/@oceanatlas",
+                       "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                       "rootVe": 3611,
+                       "apiUrl": "/youtubei/v1/browse"
+                      }
+                     },
+                     "browseEndpoint": {
+                      "browseId": "UCq8nQwYg6CHB1Hc3tO2bWkA",
+                      "canonicalBaseUrl": "/@oceanatlas"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "lengthText": {
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "12:34"
+                   }
+                  },
+                  "simpleText": "12:34"
+                 },
+                 "lengthSeconds": "754",
+                 "videoInfo": {
+                  "runs": [
+                   {
+                    "text": "1.2M views"
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "3 years ago"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl2Resume00",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl2Resume00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl2Resume00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl2Resume00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl2Resume00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Lathe Basics, Part 2"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "Lathe Basics, Part 2"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "2"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0310IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl2Resume00&t=300s",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl2Resume00",
+                   "playlistId": "WL",
+                   "index": 1,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "startTimeSeconds": 300,
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0311IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": true,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl2Resume00"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0312IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0313IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl2Resume00"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0314IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0315IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayResumePlaybackRenderer": {
+                    "percentDurationWatched": 40
+                   }
+                  },
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "25:00"
+                      }
+                     },
+                     "simpleText": "25:00"
+                    },
+                    "style": "DEFAULT"
+                   }
+                  }
+                 ],
+                 "setVideoId": "SVWl2Resume00",
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Tinker Lab",
+                    "navigationEndpoint": {
+                     "clickTrackingParams": "CBQQ0316IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/@tinkerlab",
+                       "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                       "rootVe": 3611,
+                       "apiUrl": "/youtubei/v1/browse"
+                      }
+                     },
+                     "browseEndpoint": {
+                      "browseId": "UCz4Tn1vX0bL7mPq2sR9wK3e",
+                      "canonicalBaseUrl": "/@tinkerlab"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "lengthText": {
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "25:00"
+                   }
+                  },
+                  "simpleText": "25:00"
+                 },
+                 "lengthSeconds": "1500",
+                 "videoInfo": {
+                  "runs": [
+                   {
+                    "text": "88K views"
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "8 months ago"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl3Pr1vate0",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl3Pr1vate0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl3Pr1vate0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl3Pr1vate0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl3Pr1vate0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "[Private video]"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "[Private video]"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "3"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0317IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl3Pr1vate0",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl3Pr1vate0",
+                   "playlistId": "WL",
+                   "index": 2,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0318IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": false,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl3Pr1vate0"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0319IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0320IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl3Pr1vate0"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0321IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0322IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [],
+                 "setVideoId": "SVWl3Pr1vate0"
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl4LiveNow0",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl4LiveNow0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl4LiveNow0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl4LiveNow0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl4LiveNow0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Harbor Cam (Live)"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "Harbor Cam (Live)"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "4"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0323IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl4LiveNow0",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl4LiveNow0",
+                   "playlistId": "WL",
+                   "index": 3,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0324IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": true,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl4LiveNow0"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0325IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0326IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl4LiveNow0"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0327IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0328IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "runs": [
+                      {
+                       "text": "LIVE"
+                      }
+                     ]
+                    },
+                    "style": "LIVE",
+                    "icon": {
+                     "iconType": "LIVE"
+                    }
+                   }
+                  }
+                 ],
+                 "setVideoId": "SVWl4LiveNow0",
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Daily Wire Desk",
+                    "navigationEndpoint": {
+                     "clickTrackingParams": "CBQQ0329IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/@dailywiredesk",
+                       "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                       "rootVe": 3611,
+                       "apiUrl": "/youtubei/v1/browse"
+                      }
+                     },
+                     "browseEndpoint": {
+                      "browseId": "UCe7Lr2pN5xV8bQ1mJ4tH6sA",
+                      "canonicalBaseUrl": "/@dailywiredesk"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "videoInfo": {
+                  "runs": [
+                   {
+                    "text": "2.1K watching"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl5Upc0m1ng",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl5Upc0m1ng/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl5Upc0m1ng/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl5Upc0m1ng/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl5Upc0m1ng/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Season Finale Premiere"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "Season Finale Premiere"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "5"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0330IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl5Upc0m1ng",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl5Upc0m1ng",
+                   "playlistId": "WL",
+                   "index": 4,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0331IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": true,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl5Upc0m1ng"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0332IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0333IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl5Upc0m1ng"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0334IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0335IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "UPCOMING"
+                      }
+                     },
+                     "simpleText": "UPCOMING"
+                    },
+                    "style": "UPCOMING"
+                   }
+                  }
+                 ],
+                 "setVideoId": "SVWl5Upc0m1ng",
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Ocean Atlas",
+                    "navigationEndpoint": {
+                     "clickTrackingParams": "CBQQ0336IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/@oceanatlas",
+                       "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                       "rootVe": 3611,
+                       "apiUrl": "/youtubei/v1/browse"
+                      }
+                     },
+                     "browseEndpoint": {
+                      "browseId": "UCq8nQwYg6CHB1Hc3tO2bWkA",
+                      "canonicalBaseUrl": "/@oceanatlas"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "videoInfo": {
+                  "runs": [
+                   {
+                    "text": "142 waiting"
+                   }
+                  ]
+                 },
+                 "upcomingEventData": {
+                  "startTime": "1793865600",
+                  "isReminderSet": false,
+                  "upcomingEventText": {
+                   "runs": [
+                    {
+                     "text": "Premieres "
+                    },
+                    {
+                     "text": "DATE_PLACEHOLDER"
+                    }
+                   ]
+                  }
+                 }
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl6Del3ted0",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl6Del3ted0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl6Del3ted0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl6Del3ted0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl6Del3ted0/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "[Deleted video]"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "[Deleted video]"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "6"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0337IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl6Del3ted0",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl6Del3ted0",
+                   "playlistId": "WL",
+                   "index": 5,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0338IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": false,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl6Del3ted0"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0339IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0340IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl6Del3ted0"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0341IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0342IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [],
+                 "setVideoId": "SVWl6Del3ted0"
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl7Sh0rts00",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl7Sh0rts00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl7Sh0rts00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl7Sh0rts00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl7Sh0rts00/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Quick tip #shorts"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "Quick tip #shorts"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "7"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0343IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/shorts/Wl7Sh0rts00",
+                    "webPageType": "WEB_PAGE_TYPE_SHORTS",
+                    "rootVe": 37414
+                   }
+                  },
+                  "reelWatchEndpoint": {
+                   "videoId": "Wl7Sh0rts00"
+                  }
+                 },
+                 "trackingParams": "CBQQ0344IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": true,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl7Sh0rts00"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0345IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0346IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl7Sh0rts00"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0347IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0348IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "0:41"
+                      }
+                     },
+                     "simpleText": "0:41"
+                    },
+                    "style": "DEFAULT"
+                   }
+                  }
+                 ],
+                 "setVideoId": "SVWl7Sh0rts00",
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Tinker Lab",
+                    "navigationEndpoint": {
+                     "clickTrackingParams": "CBQQ0349IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/@tinkerlab",
+                       "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                       "rootVe": 3611,
+                       "apiUrl": "/youtubei/v1/browse"
+                      }
+                     },
+                     "browseEndpoint": {
+                      "browseId": "UCz4Tn1vX0bL7mPq2sR9wK3e",
+                      "canonicalBaseUrl": "/@tinkerlab"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "lengthText": {
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "0:41"
+                   }
+                  },
+                  "simpleText": "0:41"
+                 },
+                 "lengthSeconds": "41",
+                 "videoInfo": {
+                  "runs": [
+                   {
+                    "text": "9.9M views"
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "2 years ago"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "playlistVideoRenderer": {
+                 "videoId": "Wl8Fin1sh3d",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl8Fin1sh3d/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL168",
+                    "width": 168,
+                    "height": 94
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl8Fin1sh3d/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL196",
+                    "width": 196,
+                    "height": 110
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl8Fin1sh3d/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL246",
+                    "width": 246,
+                    "height": 138
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/Wl8Fin1sh3d/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CL336",
+                    "width": 336,
+                    "height": 188
+                   }
+                  ]
+                 },
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Knots Every Sailor Should Know"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "Knots Every Sailor Should Know"
+                   }
+                  }
+                 },
+                 "index": {
+                  "simpleText": "8"
+                 },
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "CBQQ0350IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "url": "/watch?v=Wl8Fin1sh3d",
+                    "webPageType": "WEB_PAGE_TYPE_WATCH",
+                    "rootVe": 3832
+                   }
+                  },
+                  "watchEndpoint": {
+                   "videoId": "Wl8Fin1sh3d",
+                   "playlistId": "WL",
+                   "index": 7,
+                   "params": "OAI%3D",
+                   "playerParams": "iAQB",
+                   "watchEndpointSupportedOnesieConfig": {
+                    "html5PlaybackOnesieConfig": {
+                     "commonConfig": {
+                      "url": "https://rr2---sn-xupn5a5uxbt-j5pes.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "trackingParams": "CBQQ0351IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                 "isPlayable": true,
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Add to queue"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "ADD_TO_QUEUE_TAIL"
+                      },
+                      "serviceEndpoint": {
+                       "signalServiceEndpoint": {
+                        "signal": "CLIENT_SIGNAL",
+                        "actions": [
+                         {
+                          "addToPlaylistCommand": {
+                           "videoId": "Wl8Fin1sh3d"
+                          }
+                         }
+                        ]
+                       }
+                      },
+                      "trackingParams": "CBQQ0352IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Remove from "
+                        },
+                        {
+                         "text": "Watch later"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "serviceEndpoint": {
+                       "clickTrackingParams": "CBQQ0353IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                       "commandMetadata": {
+                        "webCommandMetadata": {
+                         "sendPost": true,
+                         "apiUrl": "/youtubei/v1/browse/edit_playlist"
+                        }
+                       },
+                       "playlistEditEndpoint": {
+                        "playlistId": "WL",
+                        "actions": [
+                         {
+                          "action": "ACTION_REMOVE_VIDEO",
+                          "setVideoId": "SVWl8Fin1sh3d"
+                         }
+                        ],
+                        "params": "CAFAAQ%3D%3D"
+                       }
+                      },
+                      "trackingParams": "CBQQ0354IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+                     }
+                    }
+                   ],
+                   "trackingParams": "CBQQ0355IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayResumePlaybackRenderer": {
+                    "percentDurationWatched": 100
+                   }
+                  },
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "1:02:03"
+                      }
+                     },
+                     "simpleText": "1:02:03"
+                    },
+                    "style": "DEFAULT"
+                   }
+                  }
+                 ],
+                 "setVideoId": "SVWl8Fin1sh3d",
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Ocean Atlas",
+                    "navigationEndpoint": {
+                     "clickTrackingParams": "CBQQ0356IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/@oceanatlas",
+                       "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                       "rootVe": 3611,
+                       "apiUrl": "/youtubei/v1/browse"
+                      }
+                     },
+                     "browseEndpoint": {
+                      "browseId": "UCq8nQwYg6CHB1Hc3tO2bWkA",
+                      "canonicalBaseUrl": "/@oceanatlas"
+                     }
+                    }
+                   }
+                  ]
+                 },
+                 "lengthText": {
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "1:02:03"
+                   }
+                  },
+                  "simpleText": "1:02:03"
+                 },
+                 "lengthSeconds": "3723",
+                 "videoInfo": {
+                  "runs": [
+                   {
+                    "text": "5.5M views"
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "6 years ago"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "continuationItemRenderer": {
+                 "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+                 "continuationEndpoint": {
+                  "clickTrackingParams": "CBQQ0357IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "sendPost": true,
+                    "apiUrl": "/youtubei/v1/browse"
+                   }
+                  },
+                  "continuationCommand": {
+                   "token": "WL_CONT_TOKEN_1",
+                   "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+                  }
+                 }
+                }
+               }
+              ],
+              "playlistId": "WL",
+              "isEditable": true,
+              "canReorder": true,
+              "trackingParams": "CBQQ0358IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+              "targetId": "playlist-browse-contents-list"
+             }
+            }
+           ],
+           "trackingParams": "CBQQ0359IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+          }
+         }
+        ],
+        "trackingParams": "CBQQ0360IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+       }
+      },
+      "trackingParams": "CBQQ0361IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw=="
+     }
+    }
+   ]
+  }
+ },
+ "header": {
+  "playlistHeaderRenderer": {
+   "playlistId": "WL",
+   "title": {
+    "simpleText": "Watch later"
+   },
+   "numVideosText": {
+    "runs": [
+     {
+      "text": "108"
+     },
+     {
+      "text": " videos"
+     }
+    ]
+   },
+   "ownerText": {
+    "runs": [
+     {
+      "text": "You"
+     }
+    ]
+   },
+   "privacy": "PRIVATE",
+   "isEditable": true
+  }
+ },
+ "metadata": {
+  "playlistMetadataRenderer": {
+   "title": "Watch later",
+   "androidAppindexingLink": "android-app://com.google.android.youtube/http/www.youtube.com/playlist?list=WL"
+  }
+ },
+ "trackingParams": "CBQQ0362IhMI2p3Y0ufolwMVsyN7Bh0xYzQ0ygEE1Tb5Aw==",
+ "sidebar": {
+  "playlistSidebarRenderer": {
+   "items": [
+    {
+     "playlistSidebarPrimaryInfoRenderer": {
+      "title": {
+       "runs": [
+        {
+         "text": "Watch later"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "runs": [
+         {
+          "text": "108"
+         },
+         {
+          "text": " videos"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

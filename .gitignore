@@ -1,0 +1,9 @@
+# Packaged store uploads (node tools/package.mjs)
+dist/
+
+# Harness screenshots and dependencies
+harness/shots/
+node_modules/
+
+# Local tool state
+.remember/

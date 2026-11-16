@@ -1,0 +1,2207 @@
+/* Instant: every style of the extension.
+   Rules that touch YouTube itself are scoped to html.yti-active; everything else targets #yti-* elements,
+   so YouTube looks untouched while Instant is off (the launcher pill is the only visible piece then).
+   Stage geometry comes from --yti-x/y/w/h (+ --yti-r/b right/bottom gaps, --yti-vw/vh viewport,
+   --yti-dw drawer width, --yti-navtop, --yti-radius), written in px on <html> by YTI.View#layout(). */
+
+/* ================================================================ boot (boot.js, document_start)
+   Instant is about to auto-start on Home: keep YouTube from flashing until html.yti-active takes over. */
+
+html.yti-booting:not(.yti-active),
+html.yti-booting:not(.yti-active) body { overflow: hidden !important; background: #07070a !important; }
+html.yti-booting:not(.yti-active) ytd-app { visibility: hidden !important; }
+/* YouTube's static page skeletons are siblings of ytd-app (other <body> children, such as dialogs, must stay). */
+html:is(.yti-booting, .yti-active) :is(#home-page-skeleton, #watch-page-skeleton) { display: none !important; }
+/* A watch page loaded in full (a reload) starts its player outside ytd-app (body > #player) until YouTube's app moves
+   it into ytd-watch-flexy (about 3 s). It already plays there, and may show a pre-roll: under the boot splash it is
+   out of sight (laid out), and while Instant is active it is the stage player (below), its skeleton out of sight. */
+html.yti-booting:not(.yti-active) body > #player,
+html.yti-booting:not(.yti-active) body > #player * { visibility: hidden !important; }
+html.yti-active body > #player { visibility: hidden !important; }
+html.yti-booting:not(.yti-active)::after {
+  content: "";
+  position: fixed;
+  z-index: 2147483000;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 3px solid rgba(255, 255, 255, .14);
+  border-top-color: #ff2e4d;
+  border-radius: 50%;
+  opacity: 0;
+  animation: yti-spin .9s linear infinite, yti-fade .3s ease .6s forwards;   /* only if start-up is slow */
+}
+
+/* ================================================================ YouTube takeover (active only) */
+
+html.yti-active,
+html.yti-active body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  scrollbar-width: none !important;
+}
+html.yti-active { background: #000 !important; }
+html.yti-active body { background: transparent !important; }   /* lets #yti-backdrop (z-index -1) show */
+/* No ::-webkit-scrollbar rule on html/body (overflow:hidden already removes the scrollbars): a custom scrollbar on
+   the root made every style update of <html> (YouTube's own html:has() rules fire on each page change) restyle
+   thousands of elements, and a swipe took 3 s instead of 0.7 s. */
+
+html.yti-active ytd-app { visibility: hidden !important; }
+/* YouTube's own chrome can set visibility:visible on itself (the opened guide drawer does), which would win
+   over the inherited hidden: switch those containers off explicitly (opacity also covers shadow trees). */
+html.yti-active ytd-app :is(tp-yt-app-drawer, ytd-mini-guide-renderer, #masthead-container, ytd-masthead),
+html.yti-active ytd-app :is(tp-yt-app-drawer, ytd-mini-guide-renderer, #masthead-container, ytd-masthead) * {
+  visibility: hidden !important;
+}
+html.yti-active ytd-app :is(tp-yt-app-drawer, ytd-mini-guide-renderer, #masthead-container) { opacity: 0 !important; pointer-events: none !important; }
+
+html.yti-active :is(ytd-watch-flexy, body > #player) #movie_player {
+  visibility: visible !important;
+  position: fixed !important;
+  left: var(--yti-x) !important;
+  top: var(--yti-y) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--yti-w) !important;
+  height: var(--yti-h) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  z-index: 2 !important;
+  border-radius: var(--yti-radius, 14px) !important;
+  overflow: hidden !important;
+  background: #000 !important;
+  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .06) !important;
+  transition: opacity .2s ease !important;
+}
+html.yti-active.yti-player-hidden :is(ytd-watch-flexy, body > #player) #movie_player,
+html.yti-active.yti-sliding :is(ytd-watch-flexy, body > #player) #movie_player { opacity: 0 !important; pointer-events: none !important; }
+html.yti-active.yti-sliding :is(ytd-watch-flexy, body > #player) #movie_player { transition: none !important; }
+
+/* Ancestors must not create a containing block, or position:fixed would be relative to them; nor a stacking
+   context (the one-column watch page's #below has a view-transition-name: the companion banner moved in there
+   painted under the player); nor fade the player with YouTube's page transitions (off while Instant is active,
+   bridge.js). View#syncPlayerHost marks them with [data-yti-host] (a :has() rule here made every DOM change on the
+   watch page re-style thousands of elements). */
+html.yti-active [data-yti-host] {
+  transform: none !important;
+  contain: none !important;
+  filter: none !important;
+  will-change: auto !important;
+  perspective: none !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+  view-transition-name: none !important;
+}
+
+/* Video ads are never hidden: while one plays, YouTube's companion banner for it (normally beside the player)
+   shows in the stage's top-right corner, clear of the ad's own labels, links and Skip button, and below Instant's
+   nav pill and top bar where those sit over the video (--yti-adtop, ui.js layout()). The rest of the watch page
+   stays covered (masthead and sidebar ad slots, and the companion after its video ad ends), and sponsored feed and
+   search results are left out of the feed; README.md says so. */
+html.yti-active.yti-ad ytd-watch-flexy #player-ads {
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  z-index: 2147483050 !important;
+  top: var(--yti-adtop, calc(var(--yti-y) + 12px)) !important;
+  right: calc(var(--yti-r, 0px) + 12px) !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: min(320px, calc(var(--yti-w) * .42)) !important;
+  max-height: calc(var(--yti-y) + var(--yti-h) - var(--yti-adtop, calc(var(--yti-y) + 12px)) - 128px) !important;
+  margin: 0 !important;
+  overflow: auto !important;
+  border-radius: 12px !important;
+}
+
+/* YouTube's miniplayer would pull the player out of Instant: its right-click row is off (app.js), any button for it gone. */
+html.yti-active .ytp-contextmenu .ytp-menuitem[data-yti-off] { opacity: .38; cursor: default; pointer-events: none; }
+html.yti-active #movie_player .ytp-miniplayer-button { display: none !important; }
+
+/* YouTube dialogs (sign-in, "still watching?", unsubscribe confirm) stay usable above Instant. */
+html.yti-active ytd-popup-container { visibility: visible !important; }
+html.yti-active ytd-popup-container > * { z-index: 2147483600 !important; }
+html.yti-active tp-yt-iron-overlay-backdrop.opened { z-index: 2147483500 !important; }
+
+/* The info overlay's legibility fade (ui.js .yti-pscrim) sits inside the stage player: above its video (z-index 10),
+   below YouTube's spinner (18), bottom gradient (24), captions and control bar (59). So it runs down to the bottom
+   edge, darkest there, without dimming YouTube's controls. It shows whenever the info overlay does (yti-on). */
+.yti-pscrim { display: none; }
+html.yti-active #movie_player > .yti-pscrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background:
+    radial-gradient(75% 60% at 0% 100%, rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, .18) 55%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, .14) 58%, rgba(0, 0, 0, .44) 80%, rgba(0, 0, 0, .66) 100%);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+html.yti-active #movie_player > .yti-pscrim.yti-on { opacity: 1; transition-duration: .3s; }
+html.yti-active #movie_player > .yti-pscrim.yti-slow { transition-duration: .9s; }
+html.yti-active #movie_player.ad-showing > .yti-pscrim { opacity: 0 !important; }   /* an ad is never dimmed */
+/* Over a thumbnail (thumbnail mode, below) the fade is stronger: thumbnails carry big, bright lettering of their own. */
+html.yti-active #movie_player > .yti-cover.yti-on + .yti-pscrim {
+  background:
+    radial-gradient(80% 70% at 0% 100%, rgba(0, 0, 0, .66) 0%, rgba(0, 0, 0, .34) 55%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .2) 52%, rgba(0, 0, 0, .56) 78%, rgba(0, 0, 0, .78) 100%);
+}
+
+/* Thumbnail mode (ui.js .yti-cover, the picture button or T): the video's thumbnail in place of its picture, in the
+   stage player right above the video (z-index 10) and under the fade above, so YouTube's spinner, captions and
+   control bar stay on top and work as usual. Never during an ad: an ad always shows. */
+.yti-cover { display: none; }
+html.yti-active #movie_player > .yti-cover.yti-on {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+  animation: yti-fade .22s ease both;
+}
+html.yti-active #movie_player.ad-showing > .yti-cover { display: none !important; }
+html.yti-active #movie_player > .yti-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+/* A video that isn't 16:9 (the stage has its shape): the whole thumbnail, over a blurred copy of itself. */
+html.yti-active #movie_player > .yti-cover > .yti-cover-blur { display: none; filter: blur(36px) saturate(1.3) brightness(.55); transform: scale(1.2); }
+html.yti-active #movie_player > .yti-cover.yti-ar-other > .yti-cover-blur { display: block; }
+html.yti-active #movie_player > .yti-cover.yti-ar-other > .yti-cover-img { object-fit: contain; }
+
+/* YouTube's own Ask panel (an engagement panel of its hidden watch page), where our drawer goes: ui.js showYtPanel
+   marks it, and syncPlayerHost gives its ancestors [data-yti-host] as it does the player's. */
+html.yti-active ytd-engagement-panel-section-list-renderer[data-yti-panel] {
+  visibility: visible !important;
+  position: fixed !important;
+  z-index: 2147483040 !important;
+  top: 72px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  left: auto !important;
+  width: min(388px, calc(50vw - 12px)) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8) !important;
+}
+
+html.yti-active.yti-idle :is(ytd-watch-flexy, body > #player) #movie_player,
+html.yti-active.yti-idle :is(ytd-watch-flexy, body > #player) #movie_player * { cursor: none !important; }
+
+/* ================================================================ tokens + resets for our own nodes */
+
+#yti-root,
+#yti-backdrop,
+#yti-launcher {
+  --yti-bg: #07070a;
+  --yti-glass: rgba(22, 22, 28, .72);
+  --yti-glass-strong: rgba(18, 18, 24, .9);
+  --yti-hair: rgba(255, 255, 255, .08);
+  --yti-text: #f5f5f7;
+  --yti-muted: #a1a1aa;
+  --yti-accent: #ff2e4d;
+  --yti-accent-2: #ff6a3d;
+  --yti-accent-rgb: 255 46 77;     /* the accent again, for translucent tints: rgb(var(--yti-accent-rgb) / .2) */
+  --yti-accent-deep: #d91a3c;      /* the accent darkened for white text on it (at least 4.5:1) */
+  --yti-accent-deep-2: #c2410c;
+  --yti-logo: #0d0d0f;   /* dark black, the Instant logo mark only */
+  --yti-hot: #ffb020;
+  --yti-ok: #22c55e;
+  --yti-link: #5cb6ff;
+  --yti-font: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --yti-ease: cubic-bezier(.2, .8, .2, 1);
+  --yti-shadow: 0 18px 50px -12px rgba(0, 0, 0, .65);
+}
+
+/* Accent colours (Settings, Appearance; View#setAccent writes data-accent on our three roots). Ruby is the default. */
+:is(#yti-root, #yti-backdrop, #yti-launcher)[data-accent="sunset"] { --yti-accent: #ff8b2b; --yti-accent-2: #ffc247; --yti-accent-rgb: 255 139 43; --yti-accent-deep: #c14f0a; --yti-accent-deep-2: #a3600a; }
+:is(#yti-root, #yti-backdrop, #yti-launcher)[data-accent="emerald"] { --yti-accent: #34d27f; --yti-accent-2: #a5e04a; --yti-accent-rgb: 52 210 127; --yti-accent-deep: #0b7f47; --yti-accent-deep-2: #4a7a10; }
+:is(#yti-root, #yti-backdrop, #yti-launcher)[data-accent="ocean"] { --yti-accent: #4c9dff; --yti-accent-2: #38d3ff; --yti-accent-rgb: 76 157 255; --yti-accent-deep: #1f62d6; --yti-accent-deep-2: #0a76a8; }
+:is(#yti-root, #yti-backdrop, #yti-launcher)[data-accent="violet"] { --yti-accent: #9d7bff; --yti-accent-2: #c66bff; --yti-accent-rgb: 157 123 255; --yti-accent-deep: #6a3fe0; --yti-accent-deep-2: #9a34c9; }
+:is(#yti-root, #yti-backdrop, #yti-launcher)[data-accent="rose"] { --yti-accent: #ff4fa3; --yti-accent-2: #ff8a6b; --yti-accent-rgb: 255 79 163; --yti-accent-deep: #cf1f76; --yti-accent-deep-2: #c43d2a; }
+
+#yti-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: none;
+  overflow: clip;   /* not a scroll container: focusing an off-screen control must never shift the overlays */
+  pointer-events: none;
+  color: var(--yti-text);
+  font: 400 14px/1.4 var(--yti-font);
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+html.yti-active #yti-root { display: block; }
+
+#yti-root *,
+#yti-root *::before,
+#yti-root *::after,
+#yti-launcher *,
+#yti-launcher *::before,
+#yti-launcher *::after { box-sizing: border-box; }
+
+#yti-root [hidden],
+#yti-launcher [hidden] { display: none !important; }
+
+#yti-root button,
+#yti-launcher button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  text-align: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+#yti-root a,
+#yti-root input,
+#yti-root select { pointer-events: auto; }
+#yti-root h2,
+#yti-root h3,
+#yti-root p,
+#yti-root dl,
+#yti-root dd { margin: 0; padding: 0; font: inherit; }
+#yti-root img { max-width: none; border: 0; }
+#yti-root .yti-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+#yti-root svg.yti-icon { display: block; flex: none; }
+#yti-root :focus { outline: none; }
+#yti-root :focus-visible,
+#yti-launcher :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgb(var(--yti-accent-rgb) / .4);
+}
+
+/* ================================================================ backdrop (below the player) */
+
+#yti-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  background: #07070a;
+}
+html.yti-active #yti-backdrop { display: block; }
+#yti-backdrop .yti-bd-img {
+  position: absolute;
+  left: -10%;
+  top: -10%;
+  width: 120%;
+  height: 120%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  filter: blur(80px) saturate(1.75) brightness(.82);
+  transform: translateZ(0);
+  transition: opacity 1s ease;
+}
+#yti-backdrop .yti-bd-img.yti-on { opacity: .62; }
+#yti-backdrop .yti-bd-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(110% 85% at 50% 48%, rgba(7, 7, 10, .1) 0%, rgba(7, 7, 10, .6) 62%, rgba(7, 7, 10, .9) 100%),
+    linear-gradient(180deg, rgba(7, 7, 10, .55) 0%, rgba(7, 7, 10, 0) 22%, rgba(7, 7, 10, 0) 78%, rgba(7, 7, 10, .6) 100%);
+}
+
+/* ================================================================ poster track */
+
+#yti-root .yti-track { position: absolute; inset: 0; z-index: 1; }
+
+#yti-root .yti-card {
+  position: absolute;
+  left: var(--yti-x);
+  top: var(--yti-y);
+  width: var(--yti-w);
+  height: var(--yti-h);
+  overflow: hidden;
+  border-radius: var(--yti-radius);
+  background: #111117;
+  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .06);
+  transition: opacity .12s linear;
+}
+#yti-root .yti-slot-prev { transform: translate3d(0, calc(-1 * var(--yti-vh)), 0); }
+#yti-root .yti-slot-next { transform: translate3d(0, var(--yti-vh), 0); }
+#yti-root.yti-is-ready .yti-slot-cur { opacity: 0; transition: opacity .24s ease .1s; }
+#yti-root.yti-is-sliding .yti-slot-cur { opacity: 1; transition: none; }
+
+#yti-root .yti-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+#yti-root .yti-card-img { opacity: 0; transition: opacity .3s ease; }
+#yti-root .yti-img-ok .yti-card-img { opacity: 1; }
+#yti-root .yti-card-blur { display: none; filter: blur(36px) saturate(1.3) brightness(.55); transform: scale(1.2); }
+#yti-root.yti-ar-other .yti-card-blur { display: block; }
+#yti-root.yti-ar-other .yti-card-img { object-fit: contain; }
+/* The animated preview is low-res (320px): it only fades in when the player is slow to start. */
+#yti-root .yti-card-moving { opacity: 0; transition: opacity .4s ease; }
+#yti-root .yti-moving-ok .yti-card-moving { opacity: 1; transition-delay: 1.2s; }
+#yti-root .yti-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .18) 0%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, .62) 100%);
+}
+
+#yti-root .yti-card-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .045) 50%, rgba(255, 255, 255, 0) 70%);
+  background-size: 250% 100%;
+  animation: yti-shimmer 1.6s linear infinite;
+}
+#yti-root .yti-card-empty .yti-card-shade { display: none; }
+
+#yti-root .yti-card-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  padding: 10px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .38);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+#yti-root:not(.yti-is-ready):not(.yti-is-sliding):not(.yti-has-msg) .yti-slot-cur:not(.yti-card-empty) .yti-card-spin {
+  opacity: 1;
+  transition-delay: .5s;
+}
+
+/* Caption on the posters: shown while sliding (and on the off-screen cards); the info overlay takes over after. */
+#yti-root .yti-card-cap {
+  position: absolute;
+  left: 20px;
+  bottom: 92px;
+  width: min(600px, calc(var(--yti-w) * .62));
+  opacity: 0;
+  transition: opacity .2s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 16px rgba(0, 0, 0, .25);
+}
+#yti-root .yti-slot-prev .yti-card-cap,
+#yti-root .yti-slot-next .yti-card-cap,
+#yti-root.yti-is-sliding .yti-card-cap,
+#yti-root .yti-card-empty .yti-card-cap { opacity: 1; transition: none; }
+#yti-root.yti-is-overlay .yti-card-cap { width: min(560px, calc(var(--yti-w) - 120px)); }
+#yti-root .yti-card-ch { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+#yti-root .yti-card-ch .yti-verified { color: rgba(255, 255, 255, .75); }
+#yti-root .yti-avatar-card { width: 36px; height: 36px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .9); }
+#yti-root .yti-card-title {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(17px, calc(var(--yti-w) * .0135), 22px);
+  font-weight: 700;
+  line-height: 1.28;
+}
+#yti-root .yti-card-meta { margin-top: 6px; font-size: 13.5px; color: rgba(255, 255, 255, .78); }
+#yti-root .yti-skel-cap { display: flex; gap: 12px; align-items: center; }
+#yti-root .yti-skel-cap > div { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+#yti-root .yti-skel-cap .yti-skel-av { width: 40px; height: 40px; }
+#yti-root .yti-skel-l1 { width: 70%; height: 14px; }
+#yti-root .yti-skel-l2 { width: 42%; height: 12px; }
+
+#yti-root .yti-card-watched { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; display: none; background: rgba(255, 255, 255, .25); }
+#yti-root .yti-has-watched .yti-card-watched { display: block; }
+#yti-root .yti-card-watched i { display: block; height: 100%; background: var(--yti-accent); }
+
+/* ================================================================ stage overlays */
+
+/* YouTube's seek-bar preview and its player menus open where the info overlay (and, over the video, the rail)
+   sit: those step aside meanwhile (classes set from JS; no :has() on YouTube's DOM). */
+#yti-root:is(.yti-yt-scrub, .yti-yt-menu) .yti-info { opacity: 0 !important; transition-duration: .12s; }
+#yti-root:is(.yti-yt-scrub, .yti-yt-menu) .yti-info * { pointer-events: none !important; }
+#yti-root.yti-yt-menu.yti-is-overlay :is(.yti-rail, .yti-nav),
+#yti-root.yti-yt-scrub.yti-is-overlay .yti-rail { visibility: hidden; }
+
+#yti-root .yti-stagebits { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#yti-root .yti-badges {
+  position: absolute;
+  left: calc(var(--yti-x) + 16px);
+  top: calc(var(--yti-y) + 16px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#yti-root.yti-is-immersive .yti-badges { top: max(calc(var(--yti-y) + 16px), 76px); }
+
+#yti-root .yti-unmute {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b0f;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  animation: yti-pulse 2.4s ease-out infinite;
+  transition: transform .15s ease;
+}
+#yti-root .yti-unmute:hover { transform: scale(1.03); }
+#yti-root .yti-adbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px 0 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .58);
+  backdrop-filter: blur(12px);
+  color: #e4e4e7;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+#yti-root .yti-adbadge b {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--yti-hot);
+  color: #1a1100;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+#yti-root .yti-loading {
+  position: absolute;
+  left: calc(var(--yti-x) + var(--yti-w) / 2);
+  top: calc(var(--yti-y) + var(--yti-h) / 2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px 12px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--yti-hair);
+  background: rgba(15, 15, 20, .72);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--yti-shadow);
+  color: #e4e4e7;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: yti-fade .3s ease both;
+}
+#yti-root .yti-loading .yti-spinner { width: 24px; height: 24px; }
+#yti-root.yti-is-ad .yti-loading { display: none; }   /* an ad shown while the feed loads is never covered */
+
+#yti-root .yti-spinner { display: block; width: 36px; height: 36px; animation: yti-spin .9s linear infinite; }
+#yti-root .yti-spinner-sm { width: 26px; height: 26px; }
+#yti-root .yti-spinner-track { stroke: rgba(255, 255, 255, .16); }
+#yti-root .yti-spinner-arc { stroke: #fff; stroke-dasharray: 113.1; stroke-dashoffset: 80; }
+
+/* ---------------------------------------------------------------- info overlay */
+
+#yti-root .yti-info {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--yti-x) + 20px);
+  bottom: calc(var(--yti-b) + 92px);   /* where the scrim is fully dark (its mask) */
+  width: min(600px, calc(var(--yti-w) * .62));
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8), 0 0 22px rgba(0, 0, 0, .55);
+  transition: opacity .3s ease;
+}
+#yti-root.yti-is-overlay .yti-info { width: min(560px, calc(var(--yti-w) - 120px)); }
+#yti-root.yti-is-sliding .yti-info,
+#yti-root.yti-has-msg .yti-info,
+#yti-root.yti-is-ad .yti-info { opacity: 0; transition-duration: .12s; }
+#yti-root.yti-is-sliding .yti-info *,
+#yti-root.yti-has-msg .yti-info *,
+#yti-root.yti-is-ad .yti-info * { pointer-events: none !important; }
+
+#yti-root .yti-ch-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#yti-root .yti-ch-text { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#yti-root .yti-ch-name {
+  overflow: hidden;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#yti-root .yti-ch-name[href]:hover { text-decoration: underline; text-underline-offset: 3px; }
+#yti-root .yti-verified { flex: none; color: rgba(255, 255, 255, .72); }
+
+#yti-root .yti-avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: hsl(var(--yti-av-hue, 350) 58% 40%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: none;
+}
+#yti-root .yti-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#yti-root .yti-avatar-info { width: 38px; height: 38px; font-size: 16px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .92); }
+
+#yti-root .yti-sub {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b0f;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+  transition: background .2s ease, color .2s ease, transform .15s ease;
+}
+#yti-root .yti-sub:hover { background: #e7e7ec; }
+#yti-root .yti-sub:active { transform: scale(.96); }
+#yti-root .yti-sub.yti-on { background: rgba(255, 255, 255, .16); color: #fff; backdrop-filter: blur(10px); }
+#yti-root .yti-sub.yti-on:hover { background: rgba(255, 255, 255, .24); }
+#yti-root .yti-sub.yti-join { background: rgba(255, 255, 255, .08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); backdrop-filter: blur(10px); }
+#yti-root .yti-sub.yti-join:hover { background: rgba(255, 255, 255, .18); }
+#yti-root .yti-sub[aria-disabled="true"],
+#yti-root .yti-sub[aria-disabled="true"]:hover { background: rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .72); backdrop-filter: blur(10px); cursor: not-allowed; }
+#yti-root .yti-info .yti-sub { margin-left: 4px; }
+
+#yti-root .yti-title {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 12px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #fff;
+  font-size: clamp(17px, calc(var(--yti-w) * .0135), 22px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -.005em;
+  text-align: left;
+}
+#yti-root .yti-title:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+#yti-root .yti-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, .8);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+#yti-root .yti-live-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #d91a3c;   /* darker than the accent: white text needs 4.5:1 */
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-shadow: none;
+}
+
+#yti-root .yti-info-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#yti-root .yti-info-chips:not(:has(> :not([hidden]))) { display: none; }
+#yti-root .yti-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 13px 0 10px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px;
+  background: rgba(10, 10, 14, .5);
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: #f4f4f5;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: none;
+  pointer-events: auto;
+  transition: background .2s ease, border-color .2s ease;
+}
+#yti-root button.yti-chip:hover { background: rgba(30, 30, 38, .72); border-color: rgba(255, 255, 255, .2); }
+#yti-root .yti-chip-hot svg { color: var(--yti-hot); }
+#yti-root .yti-chip-hot b { color: var(--yti-hot); font-weight: 700; font-variant-numeric: tabular-nums; }
+#yti-root .yti-chip-resume > svg,
+#yti-root .yti-chip-chapter > svg { color: rgba(255, 255, 255, .75); }
+#yti-root .yti-chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 18px;
+  margin-left: 3px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, .2);
+  color: #fff;
+  font-weight: 600;
+}
+#yti-root .yti-chip-link:hover { color: var(--yti-hot); }
+#yti-root .yti-chip-ellipsis { min-width: 0; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+
+#yti-root .yti-info-inner.yti-enter > * { animation: yti-rise .5s var(--yti-ease) both; }
+#yti-root .yti-info-inner.yti-enter > :nth-child(2) { animation-delay: .04s; }
+#yti-root .yti-info-inner.yti-enter > :nth-child(3) { animation-delay: .08s; }
+#yti-root .yti-info-inner.yti-enter > :nth-child(4) { animation-delay: .12s; }
+
+/* ---------------------------------------------------------------- action rail */
+
+#yti-root .yti-rail {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--yti-x) + var(--yti-w) + 14px);
+  bottom: var(--yti-b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 64px;
+}
+#yti-root .yti-rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 64px;
+  color: #fff;
+  text-align: center;
+}
+#yti-root .yti-rail-circle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .09);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+  transition: background .2s ease, transform .18s var(--yti-ease), color .2s ease, border-color .2s ease;
+}
+#yti-root .yti-rail-btn:hover .yti-rail-circle { background: rgba(255, 255, 255, .18); transform: translateY(-1px); }
+#yti-root .yti-rail-btn:active .yti-rail-circle { transform: scale(.9); }
+#yti-root .yti-rail-label {
+  max-width: 72px;
+  color: #e4e4e7;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#yti-root .yti-rail-btn.yti-on .yti-rail-circle { border-color: rgb(var(--yti-accent-rgb) / .3); background: rgb(var(--yti-accent-rgb) / .16); color: var(--yti-accent); }
+#yti-root .yti-rail-btn.yti-on .yti-icon path,
+#yti-root .yti-pill.yti-on .yti-icon path { fill: currentColor; }
+#yti-root .yti-rail-btn[aria-disabled="true"] { cursor: not-allowed; }
+#yti-root .yti-rail-btn[aria-disabled="true"] .yti-rail-circle { opacity: .42; }
+#yti-root .yti-rail-btn[aria-disabled="true"] .yti-rail-label { opacity: .5; }
+#yti-root .yti-rail-btn:focus-visible { outline: none; box-shadow: none; }
+#yti-root .yti-rail-btn:focus-visible .yti-rail-circle { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px rgb(var(--yti-accent-rgb) / .4); }
+#yti-root .yti-pop .yti-rail-circle,
+#yti-root .yti-pill.yti-pop svg { animation: yti-pop .45s var(--yti-ease); }
+
+#yti-root.yti-rail-compact .yti-rail-label,
+#yti-root.yti-rail-tight .yti-rail-label { display: none; }
+#yti-root.yti-rail-tight .yti-rail { gap: 6px; }
+#yti-root.yti-rail-tight .yti-rail-circle { width: 38px; height: 38px; }
+#yti-root.yti-rail-tight .yti-rail-circle svg { width: 20px; height: 20px; }
+#yti-root.yti-rail-off .yti-rail { display: none; }
+
+#yti-root.yti-is-overlay .yti-rail { left: auto; right: calc(var(--yti-r) + 4px); bottom: calc(var(--yti-b) + 64px); }
+#yti-root.yti-is-overlay .yti-rail-circle { border-color: rgba(255, 255, 255, .1); background: rgba(0, 0, 0, .4); }
+#yti-root.yti-is-overlay .yti-rail-btn:hover .yti-rail-circle { background: rgba(0, 0, 0, .6); }
+#yti-root.yti-is-overlay .yti-rail-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); }
+#yti-root.yti-has-msg .yti-rail,
+#yti-root.yti-is-overlay.yti-is-ad .yti-rail { visibility: hidden; }
+
+/* ---------------------------------------------------------------- nav column */
+
+#yti-root .yti-nav {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--yti-y) + var(--yti-h) / 2);
+  right: calc(var(--yti-dw) + 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(-50%);
+}
+#yti-root .yti-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .09);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+  color: #fff;
+  transition: background .2s ease, transform .18s var(--yti-ease), opacity .2s ease;
+}
+#yti-root .yti-nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+#yti-root .yti-nav-btn:active:not(:disabled) { transform: scale(.9); }
+#yti-root .yti-nav-btn:disabled { opacity: .28; cursor: default; }
+#yti-root .yti-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background .2s ease;
+}
+#yti-root .yti-counter:hover { background: rgba(255, 255, 255, .1); }
+#yti-root .yti-counter b { font-size: 15px; font-weight: 700; }
+#yti-root .yti-counter span { color: var(--yti-muted); font-size: 11.5px; }
+
+#yti-root.yti-is-overlay .yti-nav {
+  top: var(--yti-navtop);
+  right: calc(var(--yti-r) + 12px);
+  flex-direction: row;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .42);
+  backdrop-filter: blur(14px);
+  transform: none;
+}
+#yti-root.yti-is-overlay .yti-nav-btn { width: 34px; height: 34px; border: 0; background: transparent; }
+#yti-root.yti-is-overlay .yti-nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+#yti-root.yti-is-overlay .yti-counter { flex-direction: row; align-items: baseline; gap: 4px; min-width: 0; height: 34px; padding: 0 8px; border-radius: 999px; line-height: 34px; }
+#yti-root.yti-has-msg.yti-is-overlay .yti-nav { z-index: 7; }
+
+#yti-root .yti-upnext {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: -4px;
+  width: 252px;
+  padding: 8px;
+  border: 1px solid var(--yti-hair);
+  border-radius: 16px;
+  background: var(--yti-glass-strong);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--yti-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(8px) scale(.98);
+  transform-origin: right bottom;
+  transition: opacity .18s ease, transform .22s var(--yti-ease), visibility 0s linear .22s;
+}
+#yti-root .yti-upnext.yti-show { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .22s var(--yti-ease); }
+#yti-root .yti-upnext.yti-empty { display: none; }
+#yti-root.yti-is-overlay .yti-upnext { top: calc(100% + 10px); right: 0; bottom: auto; transform: translateY(-6px) scale(.98); transform-origin: right top; }
+#yti-root.yti-is-overlay .yti-upnext.yti-show { transform: none; }
+#yti-root .yti-upnext-media { position: relative; overflow: hidden; border-radius: 10px; background: #1a1a20; aspect-ratio: 16 / 9; }
+#yti-root .yti-upnext-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#yti-root .yti-upnext-moving { opacity: 0; transition: opacity .3s ease; }
+#yti-root .yti-upnext.yti-moving-ok .yti-upnext-moving { opacity: 1; }
+#yti-root .yti-upnext-dur {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .78);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#yti-root .yti-upnext-dur.yti-live { background: #d91a3c; color: #fff; }   /* 5:1, like .yti-live-badge */
+#yti-root .yti-upnext-body { padding: 10px 4px 4px; }
+#yti-root .yti-upnext-kicker { color: var(--yti-accent); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+#yti-root .yti-upnext-title {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#yti-root .yti-upnext-ch { margin-top: 3px; overflow: hidden; color: var(--yti-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---------------------------------------------------------------- progress (under the video) */
+
+#yti-root .yti-progress {
+  position: absolute;
+  z-index: 4;
+  left: var(--yti-x);
+  top: calc(var(--yti-y) + var(--yti-h));
+  width: var(--yti-w);
+  height: 40px;
+}
+#yti-root.yti-has-msg .yti-progress,
+#yti-root.yti-is-sliding .yti-progress { opacity: 0; }
+#yti-root .yti-pg-hit { position: absolute; left: 0; right: 0; top: 0; height: 22px; cursor: pointer; pointer-events: auto; }
+#yti-root .yti-pg-empty .yti-pg-hit,
+#yti-root.yti-is-ad .yti-pg-hit { pointer-events: none; }   /* no seeking during an ad (as on YouTube) */
+#yti-root .yti-heat {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 100%;
+  height: 11px;
+  overflow: visible;
+  fill: rgba(255, 255, 255, .15);
+  transition: top .22s var(--yti-ease), height .22s var(--yti-ease), fill .2s ease;
+}
+#yti-root .yti-heat-played { fill: rgb(var(--yti-accent-rgb) / .5); }
+#yti-root .yti-progress:not(.yti-has-heat) .yti-heat { display: none; }
+#yti-root .yti-progress.yti-hover .yti-heat { top: -20px; height: 32px; fill: rgba(255, 255, 255, .22); }
+#yti-root .yti-progress.yti-hover .yti-heat-played { fill: rgb(var(--yti-accent-rgb) / .6); }
+#yti-root .yti-pg-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .16);
+  transition: top .15s ease, height .15s ease;
+}
+#yti-root .yti-progress.yti-hover .yti-pg-track { top: 11px; height: 5px; }
+#yti-root .yti-pg-empty .yti-pg-track { opacity: .5; }
+#yti-root .yti-pg-loaded,
+#yti-root .yti-pg-played { position: absolute; inset: 0; transform: scaleX(0); transform-origin: 0 50%; }
+#yti-root .yti-pg-loaded { background: rgba(255, 255, 255, .2); }
+#yti-root .yti-pg-hoverfill { position: absolute; inset: 0; background: rgba(255, 255, 255, .3); opacity: 0; transform: scaleX(0); transform-origin: 0 50%; transition: opacity .15s ease; }
+#yti-root .yti-progress.yti-hover .yti-pg-hoverfill { opacity: 1; }
+#yti-root .yti-pg-played { background: linear-gradient(90deg, var(--yti-accent), var(--yti-accent-2)); }
+#yti-root .yti-pg-ticks i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #07070a; }
+#yti-root .yti-pg-knob {
+  position: absolute;
+  top: 13.5px;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(var(--yti-accent-rgb) / .35);
+  pointer-events: none;
+  transform: scale(0);
+  transition: transform .15s var(--yti-ease);
+}
+#yti-root .yti-progress.yti-hover .yti-pg-knob { transform: none; }
+#yti-root .yti-pg-hot {
+  position: absolute;
+  top: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  margin-left: -10px;
+  color: var(--yti-hot);
+  filter: drop-shadow(0 0 5px rgba(255, 176, 32, .65));
+  transition: transform .15s var(--yti-ease), top .22s var(--yti-ease);
+}
+#yti-root .yti-pg-hot svg path { fill: currentColor; }
+#yti-root .yti-pg-hot:hover { transform: scale(1.25); }
+#yti-root .yti-progress.yti-hover .yti-pg-hot { top: -27px; }
+#yti-root .yti-pg-tip {
+  position: absolute;
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  max-width: 280px;
+  padding: 6px 11px;
+  border: 1px solid var(--yti-hair);
+  border-radius: 10px;
+  background: rgba(12, 12, 16, .9);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--yti-shadow);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity .12s ease;
+}
+#yti-root .yti-progress.yti-hover .yti-pg-tip { opacity: 1; }
+#yti-root .yti-pg-tip b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#yti-root .yti-pg-tip span { max-width: 258px; overflow: hidden; color: var(--yti-muted); text-overflow: ellipsis; }
+#yti-root .yti-pg-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 21px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--yti-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#yti-root .yti-pg-chapter { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#yti-root .yti-pg-clock { flex: none; }
+
+#yti-root.yti-is-ad .yti-pg-row,
+#yti-root.yti-is-ad .yti-pg-hot,
+#yti-root.yti-is-ad .yti-heat { visibility: hidden; }
+
+#yti-root.yti-is-immersive .yti-progress { top: auto; bottom: var(--yti-b); height: 4px; }
+#yti-root.yti-is-immersive .yti-pg-hit { height: 4px; pointer-events: none; }
+#yti-root.yti-is-immersive .yti-pg-track { top: 1px; height: 3px; border-radius: 0; }
+#yti-root.yti-is-immersive .yti-heat,
+#yti-root.yti-is-immersive .yti-pg-row,
+#yti-root.yti-is-immersive .yti-pg-hot,
+#yti-root.yti-is-immersive .yti-pg-knob { display: none; }
+
+/* ================================================================ top bar + chips */
+
+#yti-root .yti-topbar {
+  position: absolute;
+  z-index: 8;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 18px 0 24px;
+}
+/* Shade behind the bar (and the chip row): posters sliding out pass underneath it. */
+#yti-root .yti-topbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 76px;
+  background: linear-gradient(180deg, rgba(7, 7, 10, .88) 0%, rgba(7, 7, 10, .6) 55%, rgba(7, 7, 10, 0) 100%);
+  pointer-events: none;
+}
+#yti-root.yti-has-chips .yti-topbar::before {
+  height: 124px;
+  background: linear-gradient(180deg, rgba(7, 7, 10, .9) 0%, rgba(7, 7, 10, .78) 52%, rgba(7, 7, 10, .5) 82%, rgba(7, 7, 10, 0) 100%);
+}
+#yti-root .yti-brand { display: flex; align-items: center; gap: 10px; justify-self: start; }
+#yti-root .yti-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--yti-logo);   /* the logo mark only: the accent of buttons and progress stays */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 6px 18px -6px rgba(0, 0, 0, .7);
+  color: #fff;
+}
+#yti-root .yti-wordmark { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+
+#yti-root .yti-center { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#yti-root .yti-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--yti-hair);
+  border-radius: 999px;
+  background: rgba(20, 20, 26, .55);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 12px 30px -16px rgba(0, 0, 0, .8);
+  pointer-events: auto;
+}
+#yti-root .yti-tabs:empty { display: none; }
+#yti-root .yti-tab {
+  position: relative;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: rgba(245, 245, 247, .66);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+#yti-root .yti-tab:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+#yti-root .yti-tab.yti-on { background: #f5f5f7; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .7); color: #0b0b0f; }
+#yti-root .yti-tab.yti-disabled { color: rgba(245, 245, 247, .34); cursor: not-allowed; }
+#yti-root .yti-tab.yti-disabled:hover { background: none; }
+
+#yti-root .yti-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 340px;
+  height: 44px;
+  padding: 0 5px 0 12px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .6);
+  color: #0b0b0f;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: auto;
+  animation: yti-pop-in .35s var(--yti-ease) both;
+}
+#yti-root .yti-source-icon { color: #3f3f46; }
+#yti-root .yti-source[data-kind="related"] .yti-source-icon { color: var(--yti-accent); }
+#yti-root .yti-source-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#yti-root .yti-source-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .08);
+  transition: background .2s ease;
+}
+#yti-root .yti-source-x:hover { background: rgba(0, 0, 0, .16); }
+
+#yti-root .yti-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  justify-self: end;
+  padding: 4px;
+  border: 1px solid var(--yti-hair);
+  border-radius: 999px;
+  background: rgba(20, 20, 26, .55);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 12px 30px -16px rgba(0, 0, 0, .8);
+  pointer-events: auto;
+}
+#yti-root .yti-icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #e4e4e7;
+  transition: background .2s ease, color .2s ease, transform .15s var(--yti-ease);
+}
+#yti-root .yti-icon-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+#yti-root .yti-icon-btn:active { transform: scale(.92); }
+#yti-root .yti-actions .yti-icon-btn { width: 36px; height: 36px; }
+#yti-root .yti-actions .yti-icon-btn[aria-pressed="true"] { background: #f5f5f7; color: #0b0b0f; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .7); }
+/* The sleep timer, running: its button widens to show what is left ("29m", "End"). */
+#yti-root .yti-actions .yti-sleep-btn[aria-pressed="true"] { display: inline-flex; align-items: center; gap: 5px; width: auto; padding: 0 11px 0 8px; border-radius: 999px; }
+#yti-root .yti-sleep-left { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#yti-root .yti-sleep-left:empty { display: none; }
+#yti-root .yti-search { display: flex; align-items: center; height: 36px; border-radius: 999px; transition: background .25s ease, box-shadow .25s ease; }
+#yti-root .yti-search-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font: 400 14.5px var(--yti-font);
+  opacity: 0;
+  transition: width .3s var(--yti-ease), padding .3s var(--yti-ease), opacity .2s ease;
+}
+#yti-root .yti-search-input::placeholder { color: rgba(255, 255, 255, .45); }
+#yti-root .yti-search-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+#yti-root .yti-search.yti-open { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+#yti-root .yti-search.yti-open:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .32), 0 0 0 4px rgb(var(--yti-accent-rgb) / .22); }
+#yti-root .yti-search.yti-open .yti-search-input { width: 240px; padding: 0 4px 0 16px; opacity: 1; }
+#yti-root .yti-search-input:focus-visible { outline: none; box-shadow: none; }
+
+#yti-root.yti-is-narrow .yti-topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 0 12px 0 16px; }
+#yti-root.yti-is-narrow .yti-wordmark { display: none; }
+#yti-root.yti-is-narrow .yti-center { justify-content: center; overflow-x: auto; scrollbar-width: none; }
+#yti-root.yti-is-narrow .yti-tab { padding: 0 11px; font-size: 14px; }
+#yti-root.yti-is-narrow .yti-actions .yti-icon-btn { width: 34px; height: 34px; }
+#yti-root.yti-is-narrow .yti-source { max-width: 220px; }
+#yti-root.yti-is-narrow .yti-search.yti-open .yti-search-input { width: 170px; }
+#yti-root.yti-is-immersive .yti-topbar::before { height: 96px; background: linear-gradient(180deg, rgba(0, 0, 0, .66) 0%, rgba(0, 0, 0, .3) 60%, rgba(0, 0, 0, 0) 100%); }
+
+#yti-root .yti-chips {
+  position: absolute;
+  z-index: 8;
+  left: var(--yti-x);
+  top: 64px;
+  display: none;
+  align-items: center;
+  width: var(--yti-w);
+  height: 44px;
+}
+#yti-root.yti-has-chips .yti-chips { display: flex; }
+#yti-root.yti-is-immersive .yti-chips { display: none; }
+#yti-root .yti-chips-list {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+#yti-root .yti-chips-list::-webkit-scrollbar { display: none; }
+#yti-root .yti-chip-btn {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .08);
+  color: #f1f1f3;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+#yti-root .yti-chip-btn:hover { background: rgba(255, 255, 255, .16); }
+#yti-root .yti-chip-btn.yti-on { background: #f5f5f7; color: #0b0b0f; }
+#yti-root .yti-chips-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(22, 22, 28, .95);
+  box-shadow: 0 0 0 1px var(--yti-hair), 0 6px 16px rgba(0, 0, 0, .5);
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, background .2s ease;
+}
+#yti-root .yti-chips-arrow:hover { background: rgba(48, 48, 58, .98); }
+#yti-root .yti-chips-prev { left: -6px; }
+#yti-root .yti-chips-next { right: -6px; }
+#yti-root .yti-chips.yti-can-prev .yti-chips-prev,
+#yti-root .yti-chips.yti-can-next .yti-chips-next { opacity: 1; visibility: visible; }
+#yti-root .yti-chips.yti-can-next .yti-chips-list { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); }
+#yti-root .yti-chips.yti-can-prev .yti-chips-list { -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px); mask-image: linear-gradient(90deg, transparent, #000 64px); }
+#yti-root .yti-chips.yti-can-prev.yti-can-next .yti-chips-list {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+}
+
+/* ================================================================ drawer */
+
+#yti-root .yti-drawer {
+  position: absolute;
+  z-index: 9;
+  top: 72px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  width: min(388px, calc(50vw - 12px));
+  border: 1px solid var(--yti-hair);
+  border-radius: 20px;
+  background: var(--yti-glass);
+  backdrop-filter: blur(32px) saturate(1.6);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8);
+  pointer-events: auto;
+  user-select: text;
+  visibility: hidden;
+  transform: translateX(calc(100% + 24px));
+  transition: transform .34s var(--yti-ease), visibility 0s linear .34s;
+}
+#yti-root .yti-drawer.yti-open { visibility: visible; transform: none; transition: transform .34s var(--yti-ease), visibility 0s; }
+#yti-root .yti-drawer-head { display: flex; align-items: center; gap: 8px; padding: 12px 10px 12px 12px; border-bottom: 1px solid var(--yti-hair); }
+#yti-root .yti-seg { display: flex; flex: 1; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .06); }
+#yti-root .yti-seg-btn {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--yti-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+#yti-root .yti-seg-btn:hover { color: #fff; }
+#yti-root .yti-seg-btn.yti-on { background: rgba(255, 255, 255, .14); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); color: #fff; }
+#yti-root .yti-seg-count { color: var(--yti-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+#yti-root.yti-is-narrow .yti-seg-count { display: none; }
+#yti-root .yti-seg-count:empty { display: none; }
+#yti-root .yti-pane {
+  flex: 1;
+  min-height: 0;
+  padding: 18px 18px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(255, 255, 255, .18) transparent;
+  scrollbar-width: thin;
+}
+
+#yti-root .yti-d-title { font-size: 18px; font-weight: 700; line-height: 1.32; letter-spacing: -.005em; }
+#yti-root .yti-d-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--yti-muted); font-size: 13px; white-space: pre-wrap; }
+#yti-root .yti-d-channel { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+#yti-root .yti-avatar-lg { width: 40px; height: 40px; font-size: 16px; }
+#yti-root .yti-d-chtext { flex: 1; min-width: 0; }
+#yti-root .yti-d-chname { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+#yti-root .yti-d-subs { margin-top: 1px; color: var(--yti-muted); font-size: 12.5px; }
+#yti-root .yti-sub-lg { height: 36px; padding: 0 16px; font-size: 14px; }
+#yti-root .yti-d-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#yti-root .yti-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+#yti-root .yti-pill:hover { background: rgba(255, 255, 255, .15); }
+#yti-root .yti-pill-icon { justify-content: center; width: 36px; padding: 0; }
+#yti-root .yti-pill.yti-on { color: var(--yti-accent); }
+#yti-root .yti-pill[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+#yti-root .yti-pill-group { display: inline-flex; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+#yti-root .yti-pill-group .yti-pill { background: none; }
+#yti-root .yti-pill-group .yti-pill:hover { background: rgba(255, 255, 255, .08); }
+#yti-root .yti-pill-group .yti-pill:first-child { padding-right: 12px; border-radius: 999px 0 0 999px; }
+#yti-root .yti-pill-group .yti-pill + .yti-pill { padding: 0 14px 0 12px; border-left: 1px solid rgba(255, 255, 255, .12); border-radius: 0 999px 999px 0; }
+#yti-root .yti-d-desc {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+  color: #e4e4e7;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;   /* each line picks its own direction (mixed Arabic/English descriptions) */
+}
+#yti-root .yti-d-desc-loading { display: flex; flex-direction: column; gap: 10px; white-space: normal; }
+#yti-root .yti-ts,
+#yti-root .yti-link { color: var(--yti-link); font-weight: 500; text-decoration: none; }
+#yti-root .yti-ts { display: inline; font-variant-numeric: tabular-nums; cursor: pointer; }
+#yti-root .yti-ts:hover,
+#yti-root .yti-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+#yti-root .yti-muted { color: var(--yti-muted); }
+#yti-root .yti-d-skel { display: flex; flex-direction: column; gap: 12px; }
+
+#yti-root .yti-chapters { display: flex; flex-direction: column; gap: 4px; }
+#yti-root .yti-chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background .15s ease;
+}
+#yti-root .yti-chapter:hover { background: rgba(255, 255, 255, .07); }
+#yti-root .yti-chapter.yti-on { background: rgb(var(--yti-accent-rgb) / .12); box-shadow: inset 3px 0 0 var(--yti-accent); }
+#yti-root .yti-chapter-media {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 112px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #1c1c22;
+  aspect-ratio: 16 / 9;
+}
+#yti-root .yti-chapter-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#yti-root .yti-chapter-num { color: var(--yti-muted); font-weight: 700; }
+#yti-root .yti-chapter-time {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .78);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#yti-root .yti-chapter-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+#yti-root .yti-chapter-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#yti-root .yti-chapter-now { display: none; align-items: center; gap: 5px; color: var(--yti-accent); font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+#yti-root .yti-chapter.yti-on .yti-chapter-now { display: inline-flex; }
+#yti-root .yti-chapter-skel { pointer-events: none; }
+#yti-root .yti-chapter-skel .yti-chapter-body { gap: 10px; }
+
+#yti-root .yti-pane[data-pane="queue"] { padding: 10px 10px 24px; }
+#yti-root .yti-queue { display: flex; flex-direction: column; gap: 2px; }
+#yti-root .yti-q-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px 6px 2px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background .15s ease, opacity .2s ease;
+}
+#yti-root .yti-q-item:hover { background: rgba(255, 255, 255, .07); }
+#yti-root .yti-q-item.yti-past { opacity: .5; }
+#yti-root .yti-q-item.yti-past:hover { opacity: 1; }
+#yti-root .yti-q-item.yti-on { background: rgb(var(--yti-accent-rgb) / .12); box-shadow: inset 3px 0 0 var(--yti-accent); cursor: default; }
+#yti-root .yti-q-num { flex: none; width: 22px; color: var(--yti-muted); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+#yti-root .yti-q-item.yti-on .yti-q-num { color: var(--yti-accent); }
+#yti-root .yti-q-media {
+  position: relative;
+  flex: none;
+  width: 124px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #1c1c22;
+  aspect-ratio: 16 / 9;
+}
+#yti-root .yti-q-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#yti-root .yti-q-dur {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .78);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#yti-root .yti-q-dur.yti-live { background: #d91a3c; }
+#yti-root .yti-q-watched { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .25); }
+#yti-root .yti-q-watched i { display: block; height: 100%; background: var(--yti-accent); }
+#yti-root .yti-q-body { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+#yti-root .yti-q-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#yti-root .yti-q-meta { overflow: hidden; color: var(--yti-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+#yti-root .yti-q-now { display: none; align-items: center; gap: 5px; margin-top: 1px; color: var(--yti-accent); font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+#yti-root .yti-q-item.yti-on .yti-q-now { display: inline-flex; }
+#yti-root .yti-q-end { color: var(--yti-muted); font-size: 12.5px; }
+
+#yti-root .yti-c-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px; font-size: 15px; }
+#yti-root .yti-c-head span { color: var(--yti-muted); font-size: 13px; }
+#yti-root .yti-c-list { display: flex; flex-direction: column; gap: 20px; }
+#yti-root .yti-comment { display: flex; gap: 12px; }
+#yti-root .yti-avatar-c { width: 34px; height: 34px; font-size: 14px; }
+#yti-root .yti-c-body { flex: 1; min-width: 0; }
+#yti-root .yti-comment-skel .yti-c-body { display: flex; flex-direction: column; gap: 9px; padding-top: 2px; }
+#yti-root .yti-c-top { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
+#yti-root .yti-c-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: #f4f4f5;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#yti-root .yti-c-creator { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
+#yti-root .yti-c-time { flex: none; color: var(--yti-muted); font-size: 12px; }
+#yti-root .yti-c-pinned { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; color: var(--yti-muted); font-size: 11.5px; font-weight: 500; }
+#yti-root .yti-c-text {
+  margin-top: 3px;
+  color: #e8e8ec;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+#yti-root .yti-c-text.yti-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 6; }
+#yti-root .yti-c-readmore { margin-top: 4px; color: var(--yti-muted); font-size: 13px; font-weight: 600; }
+#yti-root .yti-c-readmore:hover { color: #fff; }
+#yti-root .yti-c-foot { display: flex; align-items: center; gap: 14px; margin-top: 7px; color: var(--yti-muted); font-size: 12.5px; }
+#yti-root .yti-c-likes { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+#yti-root .yti-c-pager { display: flex; justify-content: center; padding: 20px 0 4px; }
+#yti-root .yti-c-pager:empty { display: none; }
+#yti-root .yti-c-error { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--yti-muted); font-size: 13px; text-align: center; }
+#yti-root .yti-c-sentinel { height: 1px; }
+
+#yti-root .yti-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 56px 16px;
+  color: var(--yti-muted);
+  font-size: 13px;
+  text-align: center;
+}
+#yti-root .yti-empty svg { margin-bottom: 6px; color: rgba(255, 255, 255, .32); }
+#yti-root .yti-empty b { color: #e4e4e7; font-size: 15px; }
+
+#yti-root .yti-skel {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, .13) 50%, rgba(255, 255, 255, .06) 70%);
+  background-size: 250% 100%;
+  animation: yti-shimmer 1.5s linear infinite;
+}
+#yti-root .yti-skel-av { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+#yti-root .yti-skel-w40 { width: 40%; }
+#yti-root .yti-skel-w50 { width: 50%; }
+#yti-root .yti-skel-w60 { width: 60%; }
+#yti-root .yti-skel-w70 { width: 70%; }
+#yti-root .yti-skel-w80 { width: 80%; height: 16px; }
+#yti-root .yti-skel-w90 { width: 90%; }
+#yti-root .yti-skel-block { height: 140px; border-radius: 14px; margin-top: 8px; }
+
+/* ================================================================ buttons, kbd */
+
+#yti-root .yti-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s ease, box-shadow .2s ease, transform .15s ease, filter .2s ease;
+}
+#yti-root .yti-btn:active { transform: scale(.97); }
+#yti-root .yti-btn-primary {
+  background: linear-gradient(135deg, var(--yti-accent-deep), var(--yti-accent-deep-2));   /* the accent, darkened for white text */
+  box-shadow: 0 10px 26px -10px rgb(var(--yti-accent-rgb) / .8);
+  color: #fff;
+}
+#yti-root .yti-btn-primary:hover { filter: brightness(1.07); box-shadow: 0 12px 32px -10px rgb(var(--yti-accent-rgb) / .95); }
+#yti-root .yti-btn-ghost { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: #fff; }
+#yti-root .yti-btn-ghost:hover { background: rgba(255, 255, 255, .16); }
+#yti-root .yti-btn-sm { height: 34px; padding: 0 15px; font-size: 13px; }
+
+#yti-root .yti-kbd,
+#yti-launcher .yti-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .08));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  color: #fff;
+  font: 600 12.5px/1 var(--yti-font);
+  white-space: nowrap;
+}
+
+/* ================================================================ messages */
+
+#yti-root .yti-msg {
+  position: absolute;
+  z-index: 6;
+  left: var(--yti-x);
+  top: var(--yti-y);
+  display: grid;
+  place-items: center;
+  width: var(--yti-w);
+  height: var(--yti-h);
+  padding: 24px;
+  overflow: auto;
+  border-radius: var(--yti-radius);
+  background: rgba(9, 9, 13, .74);
+  backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06);
+  pointer-events: auto;
+}
+/* A card never covers an ad (its labels, Skip, advertiser links): one shown during an ad waits until it is over. */
+#yti-root.yti-is-ad .yti-msg { display: none; }
+#yti-root .yti-msg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  text-align: center;
+  animation: yti-rise .45s var(--yti-ease) both;
+}
+#yti-root .yti-msg-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: rgb(var(--yti-accent-rgb) / .14);
+  box-shadow: 0 0 0 1px rgb(var(--yti-accent-rgb) / .28), 0 12px 40px -10px rgb(var(--yti-accent-rgb) / .5);
+  color: var(--yti-accent);
+}
+#yti-root .yti-msg[data-kind="end"] .yti-msg-icon { background: rgba(34, 197, 94, .14); box-shadow: 0 0 0 1px rgba(34, 197, 94, .3), 0 12px 40px -10px rgba(34, 197, 94, .45); color: var(--yti-ok); }
+#yti-root .yti-msg[data-kind="unplayable"] .yti-msg-icon { background: rgba(255, 176, 32, .12); box-shadow: 0 0 0 1px rgba(255, 176, 32, .28), 0 12px 40px -10px rgba(255, 176, 32, .4); color: var(--yti-hot); }
+#yti-root .yti-msg[data-kind="error"] .yti-msg-icon { background: rgba(255, 46, 77, .14); box-shadow: 0 0 0 1px rgba(255, 46, 77, .28), 0 12px 40px -10px rgba(255, 46, 77, .5); color: #ff2e4d; }   /* an error is red in every accent */
+#yti-root .yti-msg[data-kind="signin"] .yti-msg-icon { background: linear-gradient(135deg, var(--yti-accent-deep), var(--yti-accent-deep-2)); box-shadow: 0 12px 40px -10px rgb(var(--yti-accent-rgb) / .7); color: #fff; }
+#yti-root .yti-msg-ring { width: 68px; height: 68px; background: none !important; box-shadow: none !important; }
+#yti-root .yti-msg-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+#yti-root .yti-ring-track { stroke: rgba(255, 176, 32, .18); }
+#yti-root .yti-ring-arc { stroke: var(--yti-hot); animation: yti-ring var(--yti-cd, 5s) linear forwards; }
+#yti-root .yti-msg-count { color: var(--yti-hot); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#yti-root .yti-msg-title { font-size: 23px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
+#yti-root .yti-msg-text { margin-top: 8px; color: #c4c4cc; font-size: 14.5px; line-height: 1.55; }
+#yti-root .yti-msg-sub { margin-top: 6px; color: var(--yti-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+#yti-root .yti-msg-sub b { color: var(--yti-hot); }
+#yti-root .yti-msg-topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+#yti-root .yti-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background .2s ease, transform .15s ease;
+}
+#yti-root .yti-topic:hover { background: rgba(255, 255, 255, .16); }
+#yti-root .yti-topic:active { transform: scale(.97); }
+#yti-root .yti-topic svg { color: var(--yti-muted); }
+#yti-root .yti-msg-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+
+/* ================================================================ onboarding coach */
+
+#yti-root .yti-coach {
+  position: absolute;
+  z-index: 7;
+  left: var(--yti-x);
+  top: var(--yti-y);
+  display: grid;
+  place-items: center;
+  width: var(--yti-w);
+  height: var(--yti-h);
+  overflow: auto;
+  border-radius: var(--yti-radius);
+  background: radial-gradient(75% 75% at 50% 50%, rgba(7, 7, 10, .82), rgba(7, 7, 10, .6));
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  animation: yti-fade .35s ease both;
+}
+#yti-root .yti-coach-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 460px;
+  padding: 16px 20px;
+  text-align: center;
+  animation: yti-rise .55s var(--yti-ease) .05s both;
+}
+#yti-root .yti-coach-anim { display: flex; flex-direction: column; align-items: center; height: 124px; margin-bottom: 8px; color: #fff; }
+#yti-root .yti-coach-mouse { filter: drop-shadow(0 6px 20px rgb(var(--yti-accent-rgb) / .35)); }
+#yti-root .yti-coach-wheel { animation: yti-wheel 1.8s var(--yti-ease) infinite; }
+#yti-root .yti-coach-chevrons { display: flex; flex-direction: column; align-items: center; margin-top: 4px; color: var(--yti-accent); }
+#yti-root .yti-coach-chevrons svg { margin-top: -11px; opacity: 0; animation: yti-chev 1.8s ease-in-out infinite; }
+#yti-root .yti-coach-chevrons svg:nth-child(2) { animation-delay: .18s; }
+#yti-root .yti-coach-chevrons svg:nth-child(3) { animation-delay: .36s; }
+#yti-root .yti-coach h2 { font-size: 27px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+#yti-root .yti-coach p { margin-top: 10px; color: #c9c9d1; font-size: 15px; line-height: 1.5; }
+#yti-root .yti-coach-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin: 22px 0 26px; }
+#yti-root .yti-coach-key { display: inline-flex; align-items: center; gap: 8px; color: #d4d4d8; font-size: 13px; }
+
+/* ================================================================ modals (help, settings) */
+
+#yti-root .yti-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility 0s linear .2s;
+}
+#yti-root .yti-modal.yti-open { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+#yti-root .yti-modal-backdrop { position: absolute; inset: 0; background: rgba(4, 4, 6, .62); backdrop-filter: blur(8px); pointer-events: auto; }
+#yti-root .yti-modal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(800px, calc(100vh - 48px));
+  border: 1px solid var(--yti-hair);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #16161d 0%, #111116 100%);
+  box-shadow: 0 40px 100px -20px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .05);
+  pointer-events: auto;
+  user-select: text;
+  transform: translateY(14px) scale(.98);
+  transition: transform .32s var(--yti-ease);
+}
+#yti-root .yti-modal.yti-open .yti-modal-card { transform: none; }
+#yti-root .yti-modal-card::before,
+#yti-root .yti-drawer::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--yti-accent-rgb) / .75), transparent);
+  pointer-events: none;
+}
+#yti-root .yti-modal-card:focus { outline: none; }   /* focusable only to keep the keyboard in the dialog */
+#yti-root .yti-help .yti-modal-card { width: min(800px, 100%); }
+#yti-root .yti-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 16px 16px 26px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+#yti-root .yti-modal-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+#yti-root .yti-modal-head p { margin-top: 3px; color: var(--yti-muted); font-size: 13px; }
+#yti-root .yti-modal-body {
+  padding: 18px 26px 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(255, 255, 255, .18) transparent;
+  scrollbar-width: thin;
+}
+
+#yti-root .yti-help-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+#yti-root .yti-help-row:last-child { border-bottom: 0; }
+#yti-root .yti-help-group + .yti-help-group { margin-top: 22px; }
+#yti-root .yti-help-group h3,
+#yti-root .yti-set-section h3 {
+  margin-bottom: 6px;
+  color: var(--yti-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+#yti-root .yti-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .055);
+}
+#yti-root .yti-help-row dt { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; order: 2; }
+#yti-root .yti-help-row dd { color: #e4e4e7; font-size: 13.5px; }
+#yti-root .yti-help-or,
+#yti-root .yti-help-plus { padding: 0 2px; color: var(--yti-muted); font-size: 12px; }
+#yti-root .yti-help-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  color: #c4c4cc;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#yti-root .yti-help-tip svg { flex: none; margin-top: 1px; color: var(--yti-hot); }
+#yti-root.yti-is-narrow .yti-help-body { grid-template-columns: 1fr; }
+#yti-root.yti-is-narrow .yti-help-col + .yti-help-col { margin-top: 22px; }
+
+#yti-root .yti-set-section + .yti-set-section { margin-top: 22px; }
+#yti-root .yti-set-section h3 { margin: 0 0 8px 4px; }
+#yti-root .yti-set-card { border: 1px solid rgba(255, 255, 255, .06); border-radius: 16px; background: rgba(255, 255, 255, .035); }
+#yti-root .yti-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  min-height: 56px;
+  padding: 10px 14px 10px 16px;
+}
+#yti-root .yti-set-row + .yti-set-row { border-top: 1px solid rgba(255, 255, 255, .06); }
+#yti-root .yti-set-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 20px;
+  padding: 0 4px;
+  color: var(--yti-muted);
+  font-size: 12.5px;
+}
+#yti-root .yti-set-row-wide { flex-wrap: wrap; }
+#yti-root .yti-set-text { min-width: 0; }
+#yti-root .yti-set-label { color: #f4f4f5; font-size: 14.5px; font-weight: 500; }
+#yti-root .yti-set-hint { margin-top: 2px; color: var(--yti-muted); font-size: 12.5px; }
+#yti-root .yti-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  transition: background .2s ease;
+}
+#yti-root .yti-switch i {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  transition: transform .25s var(--yti-ease);
+}
+#yti-root .yti-switch:hover { background: rgba(255, 255, 255, .26); }
+#yti-root .yti-switch[aria-checked="true"],
+#yti-root .yti-switch[aria-checked="true"]:hover { background: linear-gradient(135deg, var(--yti-accent), var(--yti-accent-deep)); }
+#yti-root .yti-switch[aria-checked="true"] i { transform: translateX(18px); }
+#yti-root .yti-segmented { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .07); }
+#yti-root .yti-segmented button {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: var(--yti-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+#yti-root .yti-segmented button:hover { color: #fff; }
+#yti-root .yti-segmented button[aria-checked="true"] { background: #f5f5f7; color: #0b0b0f; }
+#yti-root .yti-select-wrap { position: relative; flex: none; }
+#yti-root .yti-select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 36px;
+  padding: 0 36px 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  color: #fff;
+  font: 500 13.5px var(--yti-font);
+  cursor: pointer;
+  color-scheme: dark;
+}
+#yti-root .yti-select:hover { background: rgba(255, 255, 255, .13); }
+#yti-root .yti-select option { background: #1a1a20; color: #fff; }
+#yti-root .yti-select-wrap svg { position: absolute; right: 11px; top: 10px; color: var(--yti-muted); pointer-events: none; }
+
+/* ================================================================ thumbnail mode badge, playing bars, swatches */
+
+/* Thumbnail mode is on: says so on the stage (the top bar may have faded), and a click shows the video again. */
+#yti-root .yti-coverbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px;
+  background: rgba(10, 10, 14, .55);
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: #f4f4f5;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#yti-root .yti-coverbadge:hover { border-color: rgba(255, 255, 255, .24); background: rgba(30, 30, 38, .8); }
+#yti-root .yti-coverbadge .yti-eq { color: var(--yti-accent); }
+/* Not over an ad or a card, nor while a poster slides, a YouTube menu is open or the overlay is hidden. */
+#yti-root:is(.yti-is-ad, .yti-has-msg, .yti-is-sliding, .yti-clear, .yti-yt-menu) .yti-coverbadge { display: none; }
+
+/* Three bars that move while the video plays ("Now playing", the thumbnail mode badge). */
+#yti-root .yti-eq { display: inline-flex; flex: none; align-items: flex-end; gap: 2px; width: 12px; height: 11px; }
+#yti-root .yti-eq i {
+  flex: 1;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(.4);
+  transform-origin: 50% 100%;
+  animation: yti-eq .9s ease-in-out infinite;
+}
+#yti-root .yti-eq i:nth-child(2) { animation-delay: -.3s; }
+#yti-root .yti-eq i:nth-child(3) { animation-delay: -.6s; }
+#yti-root.yti-is-paused .yti-eq i { animation-play-state: paused; }
+
+/* Accent colour swatches (Settings). Each shows its own colour, whichever accent is on. */
+#yti-root .yti-swatches { display: inline-flex; flex-wrap: wrap; gap: 12px; padding: 2px; }
+#yti-root .yti-swatch {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--yti-sw), var(--yti-sw-2));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+  color: #fff;
+  transition: transform .18s var(--yti-ease), box-shadow .2s ease;
+}
+#yti-root .yti-swatch svg { opacity: 0; transform: scale(.6); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); transition: opacity .15s ease, transform .2s var(--yti-ease); }
+#yti-root .yti-swatch:hover { transform: scale(1.1); }
+#yti-root .yti-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px #14141a, 0 0 0 4px var(--yti-sw); }
+#yti-root .yti-swatch[aria-checked="true"] svg { opacity: 1; transform: none; }
+#yti-root .yti-swatch[data-accent="ruby"] { --yti-sw: #ff2e4d; --yti-sw-2: #ff6a3d; }
+#yti-root .yti-swatch[data-accent="sunset"] { --yti-sw: #ff8b2b; --yti-sw-2: #ffc247; }
+#yti-root .yti-swatch[data-accent="emerald"] { --yti-sw: #34d27f; --yti-sw-2: #a5e04a; }
+#yti-root .yti-swatch[data-accent="ocean"] { --yti-sw: #4c9dff; --yti-sw-2: #38d3ff; }
+#yti-root .yti-swatch[data-accent="violet"] { --yti-sw: #9d7bff; --yti-sw-2: #c66bff; }
+#yti-root .yti-swatch[data-accent="rose"] { --yti-sw: #ff4fa3; --yti-sw-2: #ff8a6b; }
+
+/* ================================================================ no item / small stage / big screens */
+
+#yti-root.yti-no-item .yti-rail,
+#yti-root.yti-no-item .yti-progress,
+#yti-root.yti-no-feed .yti-nav { visibility: hidden; }
+
+#yti-root.yti-stage-s .yti-meta,
+#yti-root.yti-stage-s .yti-info-chips,
+#yti-root.yti-stage-s .yti-card-meta { display: none; }
+#yti-root.yti-stage-s .yti-title,
+#yti-root.yti-stage-s .yti-card-title { margin-top: 8px; font-size: 16px; -webkit-line-clamp: 1; }
+#yti-root.yti-stage-s .yti-info { left: calc(var(--yti-x) + 16px); bottom: calc(var(--yti-b) + 92px); }
+#yti-root.yti-stage-s .yti-card-cap { left: 16px; bottom: 92px; }
+#yti-root.yti-stage-xs .yti-info,
+#yti-root.yti-stage-xs .yti-card-cap { display: none; }
+
+#yti-root.yti-is-xl .yti-info { left: calc(var(--yti-x) + 28px); bottom: calc(var(--yti-b) + 100px); width: min(720px, calc(var(--yti-w) * .55)); }
+#yti-root.yti-is-xl .yti-card-cap { left: 28px; bottom: 100px; width: min(720px, calc(var(--yti-w) * .55)); }
+#yti-root.yti-is-xl .yti-title,
+#yti-root.yti-is-xl .yti-card-title { font-size: 25px; }
+#yti-root.yti-is-xl .yti-ch-name,
+#yti-root.yti-is-xl .yti-card-ch { font-size: 17px; }
+#yti-root.yti-is-xl .yti-avatar-info,
+#yti-root.yti-is-xl .yti-avatar-card { width: 44px; height: 44px; font-size: 18px; }
+#yti-root.yti-is-xl .yti-meta,
+#yti-root.yti-is-xl .yti-card-meta { font-size: 15.5px; }
+#yti-root.yti-is-xl .yti-info .yti-sub { height: 34px; padding: 0 16px; font-size: 14.5px; }
+#yti-root.yti-is-xl .yti-chip { height: 36px; padding: 0 15px 0 12px; font-size: 14.5px; }
+#yti-root.yti-is-xl .yti-rail { gap: 11px; }
+#yti-root.yti-is-xl .yti-rail-btn { gap: 6px; }
+#yti-root.yti-is-xl .yti-rail-circle { width: 50px; height: 50px; }
+#yti-root.yti-is-xl .yti-rail-circle svg { width: 26px; height: 26px; }
+#yti-root.yti-is-xl .yti-rail-label { font-size: 13px; line-height: 16px; }
+#yti-root.yti-is-xl .yti-nav { right: calc(var(--yti-dw) + 16px); }
+#yti-root.yti-is-xl .yti-nav-btn { width: 52px; height: 52px; }
+#yti-root.yti-is-xl .yti-counter b { font-size: 17px; }
+#yti-root.yti-is-xl .yti-counter span { font-size: 12.5px; }
+#yti-root.yti-is-xl .yti-pg-row { font-size: 13px; }
+
+/* ================================================================ idle auto-hide */
+
+#yti-root .yti-idle-fade { transition: opacity .3s ease; }
+/* The overlay hidden on this video (the top bar's eye button): nothing of ours over the frame, until the next video. */
+#yti-root.yti-clear :is(.yti-info, .yti-rail, .yti-nav, .yti-pg-row) { opacity: 0 !important; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+#yti-root.yti-clear :is(.yti-info, .yti-rail, .yti-nav, .yti-pg-row) * { pointer-events: none !important; }
+#yti-root .yti-refresh-btn.yti-spin svg { animation: yti-spin .8s linear infinite; }
+#yti-root .yti-refresh-btn:disabled { cursor: progress; }
+#yti-root.yti-is-idle .yti-idle-fade { opacity: 0; transition: opacity .9s ease; }
+#yti-root.yti-is-idle .yti-idle-fade,
+#yti-root.yti-is-idle .yti-idle-fade * { pointer-events: none !important; }
+#yti-root.yti-is-idle .yti-progress { opacity: .6; transition: opacity .9s ease; }
+#yti-root.yti-is-idle .yti-upnext { display: none; }
+
+/* ================================================================ launcher pill + toasts (#yti-launcher) */
+
+#yti-launcher {
+  position: fixed;
+  z-index: 2100;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  color: var(--yti-text);
+  font: 400 14px/1.4 var(--yti-font);
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+}
+html.yti-active #yti-launcher { z-index: 2147483100; }
+
+#yti-launcher .yti-launch {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px;
+  background: rgba(15, 15, 19, .92);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .25);
+  pointer-events: none;   /* only its buttons take clicks: the rim lets them through to the page */
+}
+#yti-launcher .yti-launch > button { pointer-events: auto; }
+/* The other corner on a watch page whose player reaches the usual one (View#_syncLauncher). */
+#yti-launcher .yti-launch.yti-launch-right { left: auto; right: 24px; }
+#yti-launcher .yti-launch.yti-enter { animation: yti-launch-in .55s var(--yti-ease) both; }
+#yti-launcher .yti-launch-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px 0 4px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transition: background .2s ease;
+}
+#yti-launcher .yti-launch-main:hover { background: rgba(255, 255, 255, .08); }
+#yti-launcher .yti-launch-bolt {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--yti-logo);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 4px 14px -4px rgba(0, 0, 0, .7);
+}
+#yti-launcher .yti-launch-main:hover .yti-launch-bolt { animation: yti-zap .6s ease; }
+#yti-launcher .yti-launch-x {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 3px 0 0;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, .5);
+  transition: background .2s ease, color .2s ease;
+}
+#yti-launcher .yti-launch-x:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+
+/* Toasts: bottom-center of the page while Instant is off; top-center of the video while it is on, where they
+   never cover the info overlay, the rail or YouTube's control bar. */
+#yti-launcher .yti-toasts {
+  --yti-toast-dy: 12px;
+  position: fixed;
+  left: 50vw;
+  bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(520px, 90vw);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+html.yti-active #yti-launcher .yti-toasts {
+  --yti-toast-dy: -12px;
+  left: calc(var(--yti-x) + var(--yti-w) / 2);
+  top: calc(var(--yti-y) + 18px);
+  bottom: auto;
+  max-width: min(520px, calc(var(--yti-w) - 200px));
+}
+html.yti-active #yti-root.yti-is-immersive ~ #yti-launcher .yti-toasts { top: max(calc(var(--yti-y) + 18px), 80px); }
+#yti-launcher .yti-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px 9px 10px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 999px;
+  background: rgba(24, 24, 30, .94);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, .7);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  animation: yti-toast-in .35s var(--yti-ease) both;
+}
+#yti-launcher .yti-toast.yti-out { animation: yti-toast-out .25s ease both; }
+#yti-launcher .yti-toast-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--yti-accent-deep), var(--yti-accent-deep-2));
+  color: #fff;
+}
+#yti-launcher .yti-toast-icon svg { display: block; }
+#yti-launcher .yti-toast-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 -6px 0 2px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, .16);
+  color: #c4c4cc;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#yti-launcher .yti-toast-hint .yti-kbd { min-width: 22px; height: 22px; padding: 0 6px; font-size: 11.5px; }
+#yti-launcher .yti-toast-success .yti-toast-icon { background: var(--yti-ok); color: #04210f; }
+#yti-launcher .yti-toast-error .yti-toast-icon { background: #d91a3c; }   /* an error is red in every accent */
+
+/* Tooltips (View#_bindTips): one node for every control of ours, placed in px by JS. */
+#yti-launcher .yti-tip {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, 80vw);
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 9px;
+  background: rgba(28, 28, 35, .97);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, .7);
+  color: #f4f4f5;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .12s ease, visibility 0s linear .12s;
+}
+#yti-launcher .yti-tip.yti-show { opacity: 1; visibility: visible; transition: opacity .12s ease; }
+#yti-launcher .yti-tip > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+#yti-launcher .yti-tip-keys { display: inline-flex; flex: none; gap: 3px; }
+#yti-launcher .yti-tip .yti-kbd { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 11px; }
+
+/* ================================================================ keyframes */
+
+@keyframes yti-shimmer { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@keyframes yti-spin { to { transform: rotate(360deg); } }
+@keyframes yti-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yti-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes yti-pop { 0% { transform: scale(1); } 35% { transform: scale(1.24); } 100% { transform: scale(1); } }
+@keyframes yti-pop-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes yti-pulse {
+  0% { box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 0 0 rgba(255, 255, 255, .5); }
+  70%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 0 14px rgba(255, 255, 255, 0); }
+}
+@keyframes yti-ring { to { stroke-dashoffset: var(--yti-ring); } }
+@keyframes yti-wheel { 0% { transform: translateY(0); opacity: 1; } 55% { transform: translateY(16px); opacity: 0; } 56% { transform: translateY(0); opacity: 0; } 100% { opacity: 1; } }
+@keyframes yti-chev { 0% { opacity: 0; transform: translateY(-6px); } 40% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(6px); } }
+@keyframes yti-launch-in { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes yti-zap { 30% { transform: rotate(-12deg) scale(1.12); } 60% { transform: rotate(8deg) scale(1.05); } }
+@keyframes yti-toast-in { from { opacity: 0; transform: translateY(var(--yti-toast-dy, 12px)) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes yti-eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@keyframes yti-toast-out { to { opacity: 0; transform: translateY(calc(var(--yti-toast-dy, 12px) / 2)) scale(.98); } }
+
+/* ================================================================ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  #yti-root *,
+  #yti-root *::before,
+  #yti-root *::after,
+  #yti-launcher *,
+  #yti-launcher *::before,
+  #yti-launcher *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  /* No animated previews; feedback that carries information keeps running */
+  #yti-root .yti-card-moving,
+  #yti-root .yti-upnext-moving { display: none !important; }
+  #yti-root .yti-spinner { animation-duration: .9s !important; animation-iteration-count: infinite !important; }
+  #yti-root .yti-ring-arc { animation-duration: var(--yti-cd, 5s) !important; }
+  #yti-root .yti-card,
+  #yti-root.yti-is-ready .yti-slot-cur { transition-duration: .12s !important; }
+}
