@@ -299,6 +299,11 @@ harness/            view.html + mock.js (the UI on a fake page), check.cjs / sho
   `YTI.util.h()`. No `eval` and no remote code.
 - **Debug logging:** set `YTI.DEBUG = true` in `src/content/ns.js`.
 
+## License
+
+Free for personal and other non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may not sell it or use it for any commercial purpose.
+
+
 ---
 
 Instant is an independent project. It is not affiliated with, endorsed by or sponsored by YouTube or
